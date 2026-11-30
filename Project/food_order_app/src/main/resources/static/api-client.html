@@ -46,7 +46,7 @@
             margin-top: 0;
         }
 
-        input {
+        input, select {
             width: 100%;
             padding: 12px;
             margin: 7px 0 15px;
@@ -86,10 +86,34 @@
             overflow-wrap: anywhere;
         }
 
+        #loginStatus {
+            font-weight: bold;
+            color: #555;
+        }
+
         footer {
             text-align: center;
             padding: 20px;
             color: #666;
+        }
+
+        .home-section {
+            text-align: left;
+            margin: 30px 0;
+        }
+
+        .home-button {
+            display: inline-block;
+            background-color: #E85D04;
+            color: white;
+            padding: 17px 35px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 20px;
+        }
+
+        .home-button:hover {
+            background-color: #C94F00;
         }
     </style>
 </head>
@@ -99,66 +123,105 @@
     <p>REST API Client Application</p>
 </header>
 <main class="container">
+    <!-- API Authentication -->
+    <section class="card">
+        <h2>API Authentication</h2>
+
+        <label for="username">Username</label>
+        <input type="text" id="username" value="admin">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" value="admin123">
+
+        <button onclick="login()">Login and Get JWT Token</button>
+
+        <p id="loginStatus">Please log in to access the API.</p>
+    </section>
+
+    <!-- Retrieve Food Orders -->
     <section class="card">
         <h2>Retrieve Food Orders</h2>
+
         <div class="actions">
             <button onclick="getAllOrders()">Get All Orders</button>
         </div>
+
         <label for="searchId">Food Order ID</label>
         <input type="number" id="searchId"
                placeholder="Enter an order ID">
+
         <button onclick="getOrderById()">Get One Order</button>
         <button onclick="deleteOrder()">Delete Order</button>
     </section>
+
+    <!-- Add Food Order -->
     <section class="card">
         <h2>Add a Food Order</h2>
+
         <form id="orderForm">
-            <label>Customer Name</label>
+
+            <label for="customerName">Customer Name</label>
             <input type="text" id="customerName" required>
 
-            <label>Phone Number</label>
+            <label for="phoneNumber">Phone Number</label>
             <input type="text" id="phoneNumber" required>
 
-            <label>Meal Name</label>
+            <label for="mealName">Meal Name</label>
             <input type="text" id="mealName" required>
 
-            <label>Quantity</label>
+            <label for="quantity">Quantity</label>
             <input type="number" id="quantity" min="1" required>
 
-            <label>Price Per Meal</label>
+            <label for="pricePerMeal">Price Per Meal</label>
             <input type="number" id="pricePerMeal"
                    min="0" step="0.01" required>
 
-            <label>Order Type</label>
+            <label for="orderType">Order Type</label>
             <select id="orderType" required>
                 <option value="Pickup">Pickup</option>
                 <option value="Delivery">Delivery</option>
             </select>
 
-            <label>Delivery Fee</label>
+            <label for="deliveryFee">Delivery Fee</label>
             <input type="number" id="deliveryFee"
                    min="0" step="0.01" value="0" required>
 
-            <label>Order Date</label>
+            <label for="orderDate">Order Date</label>
             <input type="date" id="orderDate" required>
 
             <button type="submit">Add Food Order</button>
+
         </form>
     </section>
+
+    <!-- API Response -->
     <section class="card">
         <h2>API Response</h2>
-        <pre id="response" class="response">
-Your API response will appear here.
-        </pre>
+
+        <pre id="response" class="response">Your API response will appear here.</pre>
     </section>
+
+    <section class="home-section">
+        <a href="/" class="home-button">Home</a>
+    </section>
+
 </main>
+
 <footer>
     &copy; 2026 Naija Cuisines | REST API Client
 </footer>
+
 <script>
+
     const API_URL = "/api/food-orders";
+
+    let jwtToken = sessionStorage.getItem("jwtToken");
+
+    // Display API responses.
     function displayResponse(status, data) {
+
         const response = document.getElementById("response");
+
         response.textContent =
             "HTTP Status: " + status + "\n\n" +
             (data === null
@@ -167,86 +230,233 @@ Your API response will appear here.
                     ? data
                     : JSON.stringify(data, null, 4));
     }
-    async function getAllOrders() {
+
+    // Safely read JSON or text responses.
+    async function readResponse(result) {
+
+        const text = await result.text();
+
+        if (!text) {
+            return null;
+        }
+
         try {
-            const result = await fetch(API_URL);
-            const data = await result.json();
-            displayResponse(result.status, data);
+            return JSON.parse(text);
+        } catch {
+            return text;
+        }
+    }
+
+    // Login and obtain a JWT token.
+    async function login() {
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        try {
+
+            const result = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            });
+
+            const data = await readResponse(result);
+
+            if (result.ok && data && data.token) {
+
+                jwtToken = data.token;
+
+                sessionStorage.setItem("jwtToken", jwtToken);
+
+                document.getElementById("loginStatus").textContent =
+                    "Successfully authenticated! JWT token received.";
+
+                displayResponse(result.status, {
+                    message: "Login successful",
+                    token: "JWT token received and stored for this session."
+                });
+
+            } else {
+
+                jwtToken = null;
+                sessionStorage.removeItem("jwtToken");
+
+                document.getElementById("loginStatus").textContent =
+                    "Login failed. Check your credentials.";
+
+                displayResponse(result.status, data);
+            }
 
         } catch (error) {
+
             displayResponse("Error", error.message);
         }
     }
-    async function getOrderById() {
-        const id = document.getElementById("searchId").value;
-        if (!id) {
-            alert("Please enter a food order ID.");
-            return;
+
+    // Send authenticated requests to the REST API.
+    async function apiRequest(url, options = {}) {
+
+        if (!jwtToken) {
+
+            alert("Please log in before using the API.");
+
+            return null;
         }
+
+        const headers = {
+            ...(options.headers || {}),
+            "Authorization": "Bearer " + jwtToken
+        };
+
+        const result = await fetch(url, {
+            ...options,
+            headers: headers
+        });
+
+        const data = await readResponse(result);
+
+        displayResponse(result.status, data);
+
+        return result;
+    }
+
+    // Retrieve all food orders.
+    async function getAllOrders() {
+
         try {
-            const result = await fetch(API_URL + "/" + id);
-            const data = await result.json();
-            displayResponse(result.status, data);
+
+            await apiRequest(API_URL);
+
         } catch (error) {
+
             displayResponse("Error", error.message);
         }
     }
-    async function deleteOrder() {
+
+    // Retrieve one food order.
+    async function getOrderById() {
+
         const id = document.getElementById("searchId").value;
+
         if (!id) {
+
             alert("Please enter a food order ID.");
+
             return;
         }
-        if (!confirm("Are you sure you want to delete order " + id + "?")) {
-            return;
-        }
+
         try {
-            const result = await fetch(API_URL + "/" + id, {
+
+            await apiRequest(API_URL + "/" + id);
+
+        } catch (error) {
+
+            displayResponse("Error", error.message);
+        }
+    }
+
+    // Delete a food order.
+    async function deleteOrder() {
+
+        const id = document.getElementById("searchId").value;
+
+        if (!id) {
+
+            alert("Please enter a food order ID.");
+
+            return;
+        }
+
+        if (!confirm("Are you sure you want to delete order " + id + "?")) {
+
+            return;
+        }
+
+        try {
+
+            await apiRequest(API_URL + "/" + id, {
                 method: "DELETE"
             });
-            const data = result.status === 204
-                ? null
-                : await result.text();
-            displayResponse(result.status, data);
+
         } catch (error) {
+
             displayResponse("Error", error.message);
         }
     }
+
+    // Add a new food order.
     document.getElementById("orderForm").addEventListener(
         "submit",
         async function(event) {
+
             event.preventDefault();
+
             const foodOrder = {
-                customerName: document.getElementById("customerName").value,
-                phoneNumber: document.getElementById("phoneNumber").value,
-                mealName: document.getElementById("mealName").value,
-                quantity: Number(document.getElementById("quantity").value),
-                pricePerMeal: Number(document.getElementById("pricePerMeal").value),
-                orderType: document.getElementById("orderType").value,
-                deliveryFee: Number(document.getElementById("deliveryFee").value),
-                orderDate: document.getElementById("orderDate").value
+
+                customerName:
+                document.getElementById("customerName").value,
+
+                phoneNumber:
+                document.getElementById("phoneNumber").value,
+
+                mealName:
+                document.getElementById("mealName").value,
+
+                quantity:
+                    Number(document.getElementById("quantity").value),
+
+                pricePerMeal:
+                    Number(document.getElementById("pricePerMeal").value),
+
+                orderType:
+                document.getElementById("orderType").value,
+
+                deliveryFee:
+                    Number(document.getElementById("deliveryFee").value),
+
+                orderDate:
+                document.getElementById("orderDate").value
             };
+
             try {
-                const result = await fetch(API_URL, {
+
+                const result = await apiRequest(API_URL, {
+
                     method: "POST",
+
                     headers: {
                         "Content-Type": "application/json"
                     },
+
                     body: JSON.stringify(foodOrder)
                 });
-                const contentType = result.headers.get("content-type");
-                const data = contentType && contentType.includes("application/json")
-                    ? await result.json()
-                    : await result.text();
-                displayResponse(result.status, data);
-                if (result.status === 201) {
+
+                if (result && result.status === 201) {
+
                     document.getElementById("orderForm").reset();
                 }
+
             } catch (error) {
+
                 displayResponse("Error", error.message);
             }
         }
     );
+
+    // Check for an existing JWT token in this browser session.
+    if (jwtToken) {
+
+        document.getElementById("loginStatus").textContent =
+            "A JWT token is stored for this session.";
+    }
+
 </script>
+
 </body>
 </html>

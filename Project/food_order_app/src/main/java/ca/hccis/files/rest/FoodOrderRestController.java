@@ -20,11 +20,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 
 import jakarta.validation.Valid;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
 import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/food-orders")
+@SecurityRequirement(name = "bearerAuth")
 public class FoodOrderRestController {
 
     private final FoodOrderRepository foodOrderRepository;
