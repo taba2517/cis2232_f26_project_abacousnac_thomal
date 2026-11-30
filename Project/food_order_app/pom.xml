@@ -68,6 +68,11 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Spring for GraphQL -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-graphql</artifactId>
+        </dependency>
     </dependencies>
 
 

@@ -1,0 +1,32 @@
+type Query {
+    getAllFoodOrders: [FoodOrder!]!
+    getFoodOrderById(id: ID!): FoodOrder
+}
+
+type Mutation {
+    addFoodOrder(foodOrder: FoodOrderInput!): FoodOrder!
+}
+
+type FoodOrder {
+    id: ID!
+    customerName: String!
+    phoneNumber: String!
+    mealName: String!
+    quantity: Int!
+    pricePerMeal: Float!
+    orderType: String!
+    deliveryFee: Float!
+    orderDate: String!
+    totalCost: Float!
+}
+
+input FoodOrderInput {
+    customerName: String!
+    phoneNumber: String!
+    mealName: String!
+    quantity: Int!
+    pricePerMeal: Float!
+    orderType: String!
+    deliveryFee: Float!
+    orderDate: String!
+}

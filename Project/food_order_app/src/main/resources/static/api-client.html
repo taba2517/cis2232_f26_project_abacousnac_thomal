@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naija Cuisines | API Client</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #FFF3E0;
+            color: #333;
+        }
+
+        header {
+            background: #E85D04;
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #E85D04;
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            background: #E85D04;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+
+        button:hover {
+            background: #C94F00;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .response {
+            background: #222;
+            color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 100px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Naija Cuisines</h1>
+    <p>REST API Client Application</p>
+</header>
+<main class="container">
+    <section class="card">
+        <h2>Retrieve Food Orders</h2>
+        <div class="actions">
+            <button onclick="getAllOrders()">Get All Orders</button>
+        </div>
+        <label for="searchId">Food Order ID</label>
+        <input type="number" id="searchId"
+               placeholder="Enter an order ID">
+        <button onclick="getOrderById()">Get One Order</button>
+        <button onclick="deleteOrder()">Delete Order</button>
+    </section>
+    <section class="card">
+        <h2>Add a Food Order</h2>
+        <form id="orderForm">
+            <label>Customer Name</label>
+            <input type="text" id="customerName" required>
+
+            <label>Phone Number</label>
+            <input type="text" id="phoneNumber" required>
+
+            <label>Meal Name</label>
+            <input type="text" id="mealName" required>
+
+            <label>Quantity</label>
+            <input type="number" id="quantity" min="1" required>
+
+            <label>Price Per Meal</label>
+            <input type="number" id="pricePerMeal"
+                   min="0" step="0.01" required>
+
+            <label>Order Type</label>
+            <select id="orderType" required>
+                <option value="Pickup">Pickup</option>
+                <option value="Delivery">Delivery</option>
+            </select>
+
+            <label>Delivery Fee</label>
+            <input type="number" id="deliveryFee"
+                   min="0" step="0.01" value="0" required>
+
+            <label>Order Date</label>
+            <input type="date" id="orderDate" required>
+
+            <button type="submit">Add Food Order</button>
+        </form>
+    </section>
+    <section class="card">
+        <h2>API Response</h2>
+        <pre id="response" class="response">
+Your API response will appear here.
+        </pre>
+    </section>
+</main>
+<footer>
+    &copy; 2026 Naija Cuisines | REST API Client
+</footer>
+<script>
+    const API_URL = "/api/food-orders";
+    function displayResponse(status, data) {
+        const response = document.getElementById("response");
+        response.textContent =
+            "HTTP Status: " + status + "\n\n" +
+            (data === null
+                ? "No content returned."
+                : typeof data === "string"
+                    ? data
+                    : JSON.stringify(data, null, 4));
+    }
+    async function getAllOrders() {
+        try {
+            const result = await fetch(API_URL);
+            const data = await result.json();
+            displayResponse(result.status, data);
+
+        } catch (error) {
+            displayResponse("Error", error.message);
+        }
+    }
+    async function getOrderById() {
+        const id = document.getElementById("searchId").value;
+        if (!id) {
+            alert("Please enter a food order ID.");
+            return;
+        }
+        try {
+            const result = await fetch(API_URL + "/" + id);
+            const data = await result.json();
+            displayResponse(result.status, data);
+        } catch (error) {
+            displayResponse("Error", error.message);
+        }
+    }
+    async function deleteOrder() {
+        const id = document.getElementById("searchId").value;
+        if (!id) {
+            alert("Please enter a food order ID.");
+            return;
+        }
+        if (!confirm("Are you sure you want to delete order " + id + "?")) {
+            return;
+        }
+        try {
+            const result = await fetch(API_URL + "/" + id, {
+                method: "DELETE"
+            });
+            const data = result.status === 204
+                ? null
+                : await result.text();
+            displayResponse(result.status, data);
+        } catch (error) {
+            displayResponse("Error", error.message);
+        }
+    }
+    document.getElementById("orderForm").addEventListener(
+        "submit",
+        async function(event) {
+            event.preventDefault();
+            const foodOrder = {
+                customerName: document.getElementById("customerName").value,
+                phoneNumber: document.getElementById("phoneNumber").value,
+                mealName: document.getElementById("mealName").value,
+                quantity: Number(document.getElementById("quantity").value),
+                pricePerMeal: Number(document.getElementById("pricePerMeal").value),
+                orderType: document.getElementById("orderType").value,
+                deliveryFee: Number(document.getElementById("deliveryFee").value),
+                orderDate: document.getElementById("orderDate").value
+            };
+            try {
+                const result = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(foodOrder)
+                });
+                const contentType = result.headers.get("content-type");
+                const data = contentType && contentType.includes("application/json")
+                    ? await result.json()
+                    : await result.text();
+                displayResponse(result.status, data);
+                if (result.status === 201) {
+                    document.getElementById("orderForm").reset();
+                }
+            } catch (error) {
+                displayResponse("Error", error.message);
+            }
+        }
+    );
+</script>
+</body>
+</html>
