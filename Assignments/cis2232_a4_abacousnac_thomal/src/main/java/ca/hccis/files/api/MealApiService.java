@@ -10,6 +10,7 @@ import java.time.Duration;
 import com.google.gson.Gson;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 public class MealApiService {
     // The base URL of TheMealDB API
@@ -115,6 +116,53 @@ public class MealApiService {
         }
 
         return null;
+    }
+
+    /**
+     * Retrieves all available meal categories.
+     *
+     * @return a list of meal categories
+     */
+    public List<MealCategory> getCategories()
+            throws IOException, InterruptedException {
+        // Retrieve the categories JSON response
+        String jsonResponse = getJsonResponse("categories.php");
+
+        // Convert JSON into Java objects
+        Gson gson = new Gson();
+
+        CategoryResponse response = gson.fromJson(
+                jsonResponse,
+                CategoryResponse.class
+        );
+
+        return response.getCategories();
+    }
+
+
+    /**
+     * Retrieves meals belonging to a selected category.
+     *
+     * @param category the category to search for
+     * @return a MealResponse containing matching meals
+     */
+    public MealResponse getMealsByCategory(String category)
+            throws IOException, InterruptedException {
+        // Encode the category name
+        String encodedCategory = URLEncoder.encode(
+                category,
+                StandardCharsets.UTF_8
+        );
+
+        // Retrieve meals belonging to the category
+        String jsonResponse = getJsonResponse(
+                "filter.php?c=" + encodedCategory
+        );
+
+        // Convert JSON into Java objects
+        Gson gson = new Gson();
+
+        return gson.fromJson(jsonResponse, MealResponse.class);
     }
 
 }
