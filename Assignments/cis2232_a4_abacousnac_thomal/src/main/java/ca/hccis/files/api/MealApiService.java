@@ -1,4 +1,62 @@
 package ca.hccis.files.api;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+
 public class MealApiService {
+    // The base URL of TheMealDB API
+    private static final String BASE_URL =
+            "https://www.themealdb.com/api/json/v1/1/";
+
+    // HTTP client used to communicate with the API
+    private final HttpClient httpClient;
+
+    /**
+     * Constructor initializes the HTTP client.
+     */
+    public MealApiService() {
+        httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+    }
+
+    /**
+     * Sends an HTTP GET request to TheMealDB API.
+     *
+     * @param endpoint the API endpoint to access
+     * @return the JSON response received from the API
+     */
+    public String getJsonResponse(String endpoint)
+            throws IOException, InterruptedException {
+        // Build the complete API URL
+        URI uri = URI.create(BASE_URL + endpoint);
+
+        // Create the HTTP GET request
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(uri)
+                .timeout(Duration.ofSeconds(15))
+                .GET()
+                .build();
+
+        // Send the request and receive the response
+        HttpResponse<String> response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        // Check the HTTP response status
+        if (response.statusCode() != 200) {
+            throw new IOException(
+                    "API request failed. HTTP Status: "
+                            + response.statusCode()
+            );
+        }
+
+        // Return the JSON response
+        return response.body();
+    }
 }
