@@ -194,4 +194,46 @@ public class MealApiService {
         return gson.fromJson(jsonResponse, MealResponse.class);
     }
 
+    /**
+     * Retrieves the complete details of a meal using its ID.
+     *
+     * @param mealId the unique ID of the meal
+     * @return the complete Meal object
+     */
+    public Meal getMealById(String mealId)
+            throws IOException, InterruptedException {
+        // Validate the meal ID
+        if (mealId == null || !mealId.trim().matches("\\d+")) {
+            throw new IllegalArgumentException(
+                    "Please provide a valid numeric meal ID."
+            );
+        }
+
+        // Encode the meal ID
+        String encodedId = URLEncoder.encode(
+                mealId.trim(),
+                StandardCharsets.UTF_8
+        );
+
+        // Retrieve the complete meal JSON response
+        String jsonResponse = getJsonResponse(
+                "lookup.php?i=" + encodedId
+        );
+
+        // Convert JSON into Java objects
+        Gson gson = new Gson();
+
+        MealResponse response = gson.fromJson(
+                jsonResponse,
+                MealResponse.class
+        );
+
+        // Return the complete meal
+        if (response.getMeals() != null
+                && !response.getMeals().isEmpty()) {
+            return response.getMeals().get(0);
+        }
+        return null;
+    }
+
 }
