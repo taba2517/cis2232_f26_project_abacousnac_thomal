@@ -7,6 +7,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 
+import com.google.gson.Gson;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 public class MealApiService {
     // The base URL of TheMealDB API
     private static final String BASE_URL =
@@ -59,4 +63,30 @@ public class MealApiService {
         // Return the JSON response
         return response.body();
     }
+
+    /**
+     * Searches for meals using their name.
+     *
+     * @param mealName the name or keyword to search for
+     * @return a MealResponse containing matching meals
+     */
+    public MealResponse searchMealsByName(String mealName)
+            throws IOException, InterruptedException {
+        // Encode the search term for use in a URL
+        String encodedName = URLEncoder.encode(
+                mealName,
+                StandardCharsets.UTF_8
+        );
+
+        // Retrieve the JSON response
+        String jsonResponse = getJsonResponse(
+                "search.php?s=" + encodedName
+        );
+
+        // Convert JSON into a MealResponse object
+        Gson gson = new Gson();
+
+        return gson.fromJson(jsonResponse, MealResponse.class);
+    }
+
 }
