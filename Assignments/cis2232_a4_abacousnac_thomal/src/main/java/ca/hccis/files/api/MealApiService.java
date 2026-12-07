@@ -89,4 +89,32 @@ public class MealApiService {
         return gson.fromJson(jsonResponse, MealResponse.class);
     }
 
+    /**
+     * Retrieves a random meal from TheMealDB.
+     *
+     * @return a randomly selected Meal object
+     */
+    public Meal getRandomMeal()
+            throws IOException, InterruptedException {
+        // Retrieve a random meal from the API
+        String jsonResponse = getJsonResponse("random.php");
+
+        // Convert JSON into a MealResponse object
+        Gson gson = new Gson();
+
+        MealResponse response = gson.fromJson(
+                jsonResponse,
+                MealResponse.class
+        );
+
+        // Retrieve the first meal from the response
+        if (response.getMeals() != null
+                && !response.getMeals().isEmpty()) {
+
+            return response.getMeals().get(0);
+        }
+
+        return null;
+    }
+
 }
