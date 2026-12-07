@@ -165,4 +165,33 @@ public class MealApiService {
         return gson.fromJson(jsonResponse, MealResponse.class);
     }
 
+    /**
+     * Retrieves meals containing a specific ingredient.
+     *
+     * @param ingredient the ingredient to search for
+     * @return a MealResponse containing matching meals
+     */
+    public MealResponse getMealsByIngredient(String ingredient)
+            throws IOException, InterruptedException {
+        // Convert the ingredient into the expected URL format
+        String formattedIngredient = ingredient.trim()
+                .replace(" ", "_");
+
+        // Encode the ingredient for use in the URL
+        String encodedIngredient = URLEncoder.encode(
+                formattedIngredient,
+                StandardCharsets.UTF_8
+        );
+
+        // Retrieve meals containing the ingredient
+        String jsonResponse = getJsonResponse(
+                "filter.php?i=" + encodedIngredient
+        );
+
+        // Convert JSON into Java objects
+        Gson gson = new Gson();
+
+        return gson.fromJson(jsonResponse, MealResponse.class);
+    }
+
 }
