@@ -4,6 +4,10 @@ import ca.hccis.util.CisUtility;
 import javax.swing.JOptionPane;
 import java.util.List;
 
+import java.net.UnknownHostException;
+import java.net.ConnectException;
+import java.net.http.HttpTimeoutException;
+
 public class RecipeExplorer {
     private static final MealApiService apiService =
             new MealApiService();
@@ -139,7 +143,6 @@ public class RecipeExplorer {
     }
 
     // Feature methods will be implemented next.
-
     private static void searchMealsConsole() {
         String searchTerm = CisUtility.getInputString(
                 "Enter a meal name to search"
@@ -167,8 +170,9 @@ public class RecipeExplorer {
             }
 
         } catch (Exception e) {
-            System.out.println("Unable to search for meals: "
-                    + e.getMessage());
+            System.out.println(
+                    getFriendlyErrorMessage(e)
+            );
         }
     }
 
@@ -185,8 +189,9 @@ public class RecipeExplorer {
             displayMealDetails(meal);
 
         } catch (Exception e) {
-            System.out.println("Unable to retrieve a random recipe: "
-                    + e.getMessage());
+            System.out.println(
+                    getFriendlyErrorMessage(e)
+            );
         }
     }
 
@@ -255,8 +260,9 @@ public class RecipeExplorer {
                 displayMealSummary(meal);
             }
         } catch (Exception e) {
-            System.out.println("Unable to browse categories: "
-                    + e.getMessage());
+            System.out.println(
+                    getFriendlyErrorMessage(e)
+            );
         }
     }
 
@@ -292,8 +298,9 @@ public class RecipeExplorer {
             }
 
         } catch (Exception e) {
-            System.out.println("Unable to search by ingredient: "
-                    + e.getMessage());
+            System.out.println(
+                    getFriendlyErrorMessage(e)
+            );
         }
     }
 
@@ -320,8 +327,9 @@ public class RecipeExplorer {
             System.out.println(e.getMessage());
 
         } catch (Exception e) {
-            System.out.println("Unable to retrieve recipe details: "
-                    + e.getMessage());
+            System.out.println(
+                    getFriendlyErrorMessage(e)
+            );
         }
     }
 
@@ -443,7 +451,7 @@ public class RecipeExplorer {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Unable to search for meals:\n" + e.getMessage(),
+                    getFriendlyErrorMessage(e),
                     "API Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -501,8 +509,7 @@ public class RecipeExplorer {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Unable to retrieve a random recipe:\n"
-                            + e.getMessage(),
+                    getFriendlyErrorMessage(e),
                     "API Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -598,7 +605,7 @@ public class RecipeExplorer {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Unable to browse categories:\n" + e.getMessage(),
+                    getFriendlyErrorMessage(e),
                     "API Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -668,8 +675,7 @@ public class RecipeExplorer {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Unable to search by ingredient:\n"
-                            + e.getMessage(),
+                    getFriendlyErrorMessage(e),
                     "API Error",
                     JOptionPane.ERROR_MESSAGE
             );
@@ -769,12 +775,49 @@ public class RecipeExplorer {
         } catch (Exception e) {
             JOptionPane.showMessageDialog(
                     null,
-                    "Unable to retrieve recipe details:\n"
-                            + e.getMessage(),
+                    getFriendlyErrorMessage(e),
                     "API Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    /**
+     * Converts technical API errors into user-friendly messages.
+     *
+     * @param exception the exception that occurred
+     * @return a readable error message
+     */
+    private static String getFriendlyErrorMessage(Exception exception) {
+        Throwable current = exception;
+
+        while (current != null) {
+            if (current instanceof HttpTimeoutException) {
+                return "The API request timed out. Please try again.";
+            }
+
+            if (current instanceof UnknownHostException) {
+                return "Unable to connect to the API. "
+                        + "Please check your internet connection.";
+            }
+
+            if (current instanceof ConnectException) {
+                return "The API server could not be reached. "
+                        + "Please try again later.";
+            }
+
+            if (current instanceof IllegalArgumentException) {
+                return current.getMessage();
+            }
+
+            if (current instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+                return "The API request was interrupted.";
+            }
+
+            current = current.getCause();
+        }
+        return "An unexpected error occurred. Please try again.";
     }
 
 }

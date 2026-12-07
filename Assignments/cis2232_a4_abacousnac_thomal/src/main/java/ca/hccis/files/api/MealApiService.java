@@ -34,11 +34,26 @@ public class MealApiService {
      *
      * @param endpoint the API endpoint to access
      * @return the JSON response received from the API
+     * @throws IOException if the request fails or the response is invalid
+     * @throws InterruptedException if the request is interrupted
      */
     public String getJsonResponse(String endpoint)
             throws IOException, InterruptedException {
-        // Build the complete API URL
-        URI uri = URI.create(BASE_URL + endpoint);
+        // Validate the endpoint
+        if (endpoint == null || endpoint.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "API endpoint cannot be empty."
+            );
+        }
+
+        URI uri;
+
+        try {
+            // Build the complete API URL
+            uri = URI.create(BASE_URL + endpoint);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Invalid API URL.", e);
+        }
 
         // Create the HTTP GET request
         HttpRequest request = HttpRequest.newBuilder()
@@ -47,22 +62,31 @@ public class MealApiService {
                 .GET()
                 .build();
 
-        // Send the request and receive the response
+        // Send the request
         HttpResponse<String> response = httpClient.send(
                 request,
                 HttpResponse.BodyHandlers.ofString()
         );
 
-        // Check the HTTP response status
-        if (response.statusCode() != 200) {
+        // Check the HTTP status code
+        if (response.statusCode() < 200
+                || response.statusCode() >= 300) {
             throw new IOException(
                     "API request failed. HTTP Status: "
                             + response.statusCode()
             );
         }
 
-        // Return the JSON response
-        return response.body();
+        // Retrieve the response body
+        String responseBody = response.body();
+
+        // Check whether the response is empty
+        if (responseBody == null || responseBody.trim().isEmpty()) {
+            throw new IOException(
+                    "The API returned an empty response."
+            );
+        }
+        return responseBody;
     }
 
     /**
@@ -128,17 +152,19 @@ public class MealApiService {
         // Retrieve the categories JSON response
         String jsonResponse = getJsonResponse("categories.php");
 
-        // Convert JSON into Java objects
-        Gson gson = new Gson();
+        // Convert JSON into a CategoryResponse object
+        CategoryResponse response =
+                deserializeCategoryResponse(jsonResponse);
 
-        CategoryResponse response = gson.fromJson(
-                jsonResponse,
-                CategoryResponse.class
-        );
+        // Check whether categories are available
+        if (response.getCategories() == null
+                || response.getCategories().isEmpty()) {
+
+            return java.util.Collections.emptyList();
+        }
 
         return response.getCategories();
     }
-
 
     /**
      * Retrieves meals belonging to a selected category.
@@ -234,6 +260,74 @@ public class MealApiService {
             return response.getMeals().get(0);
         }
         return null;
+    }
+
+
+    /**
+     * Converts a JSON response into a MealResponse object.
+     *
+     * @param jsonResponse the JSON returned by the API
+     * @return a deserialized MealResponse object
+     */
+    private MealResponse deserializeMealResponse(String jsonResponse) {
+        if (jsonResponse == null || jsonResponse.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "JSON response cannot be empty."
+            );
+        }
+        try {
+            Gson gson = new Gson();
+            // Convert JSON into a MealResponse object
+            MealResponse response = gson.fromJson(
+                    jsonResponse,
+                    MealResponse.class
+            );
+
+            if (response == null) {
+                throw new IllegalArgumentException(
+                        "Unable to process the API response."
+                );
+            }
+            return response;
+        } catch (com.google.gson.JsonSyntaxException e) {
+            throw new IllegalArgumentException(
+                    "The API returned invalid JSON data.", e
+            );
+        }
+    }
+
+    /**
+     * Converts a JSON response into a CategoryResponse object.
+     *
+     * @param jsonResponse the JSON returned by the API
+     * @return a deserialized CategoryResponse object
+     */
+    private CategoryResponse deserializeCategoryResponse(
+            String jsonResponse) {
+        if (jsonResponse == null || jsonResponse.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Category JSON response cannot be empty."
+            );
+        }
+        try {
+            Gson gson = new Gson();
+
+            CategoryResponse response = gson.fromJson(
+                    jsonResponse,
+                    CategoryResponse.class
+            );
+
+            if (response == null) {
+                throw new IllegalArgumentException(
+                        "Unable to process category response."
+                );
+            }
+            return response;
+        } catch (com.google.gson.JsonSyntaxException e) {
+            throw new IllegalArgumentException(
+                    "The API returned invalid category JSON data.", e
+            );
+        }
     }
 
 }
