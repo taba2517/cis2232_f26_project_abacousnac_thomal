@@ -3,6 +3,7 @@ package ca.hccis.files;
 import ca.hccis.files.bo.FoodOrderBO;
 import ca.hccis.files.entity.FoodOrder;
 import ca.hccis.util.CisUtility;
+import ca.hccis.files.api.RecipeExplorer;
 import com.google.gson.Gson;
 
 import java.io.FileWriter;
@@ -28,6 +29,7 @@ public class Controller {
     public static final String EXIT = "X";
     public static final String MENU = "A) Add" + System.lineSeparator()
             + "V) View" + System.lineSeparator()
+            + "R) Recipe Explorer" + System.lineSeparator()
             + "X) eXit" + System.lineSeparator();
 
     public static final String MESSAGE_ERROR = "Error";
@@ -76,6 +78,9 @@ public class Controller {
                 case "V":
                     viewAll();
                     break;
+                case "R":
+                    RecipeExplorer.runConsole();
+                    break;
                 case EXIT:
                     System.out.println("Thank you for using the Food Ordering System!\n" + MESSAGE_EXIT);
                     break;
@@ -101,6 +106,7 @@ public class Controller {
                     new String[]{
                             "A) Add",
                             "V) View",
+                            "R) Recipe Explorer",
                             "X) Exit"
                     },
                     "A) Add"
@@ -122,6 +128,9 @@ public class Controller {
                     break;
                 case "V":
                     viewJOptionPane();
+                    break;
+                case "R":
+                    RecipeExplorer.runJOptionPane();
                     break;
                 default:
                     JOptionPane.showMessageDialog(null, MESSAGE_ERROR);
