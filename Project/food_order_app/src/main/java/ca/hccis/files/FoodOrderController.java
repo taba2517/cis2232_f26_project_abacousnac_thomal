@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 
 import jakarta.validation.Valid;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -28,11 +29,21 @@ public class FoodOrderController {
     }
 
     @GetMapping("/orders")
-    public String listOrders(Model model) {
+    public String listOrders(
+            @RequestParam(required = false) String customerName,
+            Model model) {
 
-        List<FoodOrder> orders = foodOrderRepository.findAll();
+        List<FoodOrder> orders;
+
+        if (customerName == null || customerName.isBlank()) {
+            orders = foodOrderRepository.findAll();
+        } else {
+            orders = foodOrderRepository
+                    .findByCustomerNameContainingIgnoreCase(customerName.trim());
+        }
 
         model.addAttribute("orders", orders);
+        model.addAttribute("customerName", customerName);
 
         return "food-orders";
     }
