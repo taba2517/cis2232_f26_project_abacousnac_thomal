@@ -17,6 +17,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @Controller
 public class FoodOrderController {
@@ -64,6 +65,18 @@ public class FoodOrderController {
 
         if (bindingResult.hasErrors()) {
             model.addAttribute("foodOrder", foodOrder);
+            return "food-order-form";
+        }
+
+        if (foodOrder.getOrderDate() != null
+                && foodOrder.getOrderDate().isAfter(LocalDate.now())) {
+
+            bindingResult.rejectValue(
+                    "orderDate",
+                    "futureDate",
+                    "Order date cannot be in the future."
+            );
+
             return "food-order-form";
         }
 
