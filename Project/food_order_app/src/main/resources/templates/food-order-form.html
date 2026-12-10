@@ -193,6 +193,10 @@
                            id="phoneNumber"
                            th:field="*{phoneNumber}"
                            required>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('phoneNumber')}"
+                           th:errors="*{phoneNumber}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -201,6 +205,10 @@
                            id="mealName"
                            th:field="*{mealName}"
                            required>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('mealName')}"
+                           th:errors="*{mealName}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -210,6 +218,10 @@
                            th:field="*{quantity}"
                            min="1"
                            required>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('quantity')}"
+                           th:errors="*{quantity}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -220,6 +232,10 @@
                            min="0"
                            step="0.01"
                            required>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('pricePerMeal')}"
+                           th:errors="*{pricePerMeal}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -231,6 +247,10 @@
                         <option value="Pickup">Pickup</option>
                         <option value="Delivery">Delivery</option>
                     </select>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('orderType')}"
+                           th:errors="*{orderType}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -241,6 +261,10 @@
                            min="0"
                            step="0.01"
                            required>
+                    <small class="field-error"
+                           th:if="${#fields.hasErrors('deliveryFee')}"
+                           th:errors="*{deliveryFee}">
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -249,6 +273,10 @@
                            id="orderDate"
                            th:field="*{orderDate}"
                            required>
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('orderDate')}"
+                          th:errors="*{orderDate}">
+                    </span>
                 </div>
 
             </div>
