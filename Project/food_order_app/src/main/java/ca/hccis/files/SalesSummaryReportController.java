@@ -13,19 +13,41 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles the sales summary report.
+ *
+ * Retrieves sales information based on date ranges and order types,
+ * displays report results, and saves the generated report to a file.
+ */
 @Controller
 public class SalesSummaryReportController {
 
     private final FoodOrderDAO foodOrderDAO;
     private final ReportFileService reportFileService;
 
+    /**
+     * Constructs the controller with the required dependencies.
+     *
+     * @param foodOrderDAO accesses food order and sales data
+     * @param reportFileService handles report file generation
+     */
     public SalesSummaryReportController(
             FoodOrderDAO foodOrderDAO,
             ReportFileService reportFileService) {
+
         this.foodOrderDAO = foodOrderDAO;
         this.reportFileService = reportFileService;
     }
 
+    /**
+     * Generates and displays a sales summary report.
+     *
+     * @param startDate beginning of the report date range
+     * @param endDate end of the report date range
+     * @param orderType order type used to filter the report
+     * @param model holds report data and file status for the view
+     * @return the sales summary report template
+     */
     @GetMapping("/reports/sales-summary")
     public String showSalesSummaryReport(
             @RequestParam(required = false)
@@ -74,12 +96,14 @@ public class SalesSummaryReportController {
                                 orders, summary, salesByOrderType);
 
                 model.addAttribute("reportSaved", true);
-                model.addAttribute("reportFileName",
+                model.addAttribute(
+                        "reportFileName",
                         reportFile.getFileName().toString());
 
             } catch (IOException e) {
                 model.addAttribute("reportSaved", false);
-                model.addAttribute("reportFileError",
+                model.addAttribute(
+                        "reportFileError",
                         "Unable to save the report: " + e.getMessage());
             }
 

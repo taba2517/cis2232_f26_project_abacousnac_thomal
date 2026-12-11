@@ -11,19 +11,39 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles the customer order report.
+ *
+ * Retrieves customer orders, displays the results, and saves
+ * the generated report to a file.
+ */
 @Controller
 public class CustomerOrderReportController {
 
     private final FoodOrderDAO foodOrderDAO;
     private final ReportFileService reportFileService;
 
+    /**
+     * Constructs the controller with the required dependencies.
+     *
+     * @param foodOrderDAO accesses customer order data
+     * @param reportFileService handles report file generation
+     */
     public CustomerOrderReportController(
             FoodOrderDAO foodOrderDAO,
             ReportFileService reportFileService) {
+
         this.foodOrderDAO = foodOrderDAO;
         this.reportFileService = reportFileService;
     }
 
+    /**
+     * Displays the customer order report and saves it to a file.
+     *
+     * @param customerName the customer name used to filter orders
+     * @param model holds the report data and file status for the view
+     * @return the customer order report template
+     */
     @GetMapping("/reports/customer-orders")
     public String showCustomerOrderReport(
             @RequestParam(required = false, defaultValue = "")
@@ -41,12 +61,14 @@ public class CustomerOrderReportController {
                     customerName, orders);
 
             model.addAttribute("reportSaved", true);
-            model.addAttribute("reportFileName",
+            model.addAttribute(
+                    "reportFileName",
                     reportFile.getFileName().toString());
 
         } catch (IOException e) {
             model.addAttribute("reportSaved", false);
-            model.addAttribute("reportFileError",
+            model.addAttribute(
+                    "reportFileError",
                     "Unable to save the report: " + e.getMessage());
         }
 
