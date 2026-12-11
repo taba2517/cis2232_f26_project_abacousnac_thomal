@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Explorer | Naija Cuisines</title>
+
+    <style>
+        :root {
+            --orange: #E85D04;
+            --cream: #FFF3E0;
+            --dark: #29211D;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+        }
+
+        header {
+            background: var(--orange);
+            color: var(--white);
+            padding: 22px 8%;
+        }
+
+        header a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1, h2 {
+            color: var(--orange);
+        }
+
+        .section {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.06);
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        input, select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        button {
+            background: var(--orange);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: .9;
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .recipe-card {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--white);
+        }
+
+        .recipe-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .recipe-card h3 {
+            padding: 0 15px;
+        }
+
+        .recipe-card a {
+            display: inline-block;
+            margin: 0 15px 15px;
+            color: var(--orange);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .random-image {
+            max-width: 350px;
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #a00000;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            form {
+                flex-direction: column;
+            }
+
+            input, select, button {
+                width: 100%;
+            }
+        }
+
+        .button {
+            display: inline-block;
+            background: var(--orange);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/">Naija Cuisines</a>
+</header>
+
+<main>
+
+    <h1>Recipe Explorer</h1>
+    <p>Discover recipes, explore ingredients and find inspiration for your next meal.</p>
+
+    <p th:if="${error}" class="error" th:text="${error}"></p>
+
+    <!-- Search by recipe name -->
+    <section class="section">
+        <h2>Search Recipes</h2>
+
+        <form action="/recipes/search" method="get">
+            <input type="text" name="query"
+                   placeholder="Enter a recipe name..." required>
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <!-- Random recipe -->
+    <section class="section">
+        <h2>Discover a Random Recipe</h2>
+
+        <form action="/recipes/random" method="get">
+            <button type="submit">Surprise Me</button>
+        </form>
+
+        <div th:if="${randomMeal != null}">
+            <h3 th:text="${randomMeal.strMeal}"></h3>
+
+            <img class="random-image"
+                 th:src="${randomMeal.strMealThumb}"
+                 alt="Random recipe">
+
+            <p>
+                <a th:href="@{/recipes/{id}(id=${randomMeal.idMeal})}">
+                    View Recipe Details
+                </a>
+            </p>
+        </div>
+    </section>
+
+    <!-- Browse categories -->
+    <section class="section">
+        <h2>Browse Categories</h2>
+
+        <div th:if="${categories != null}">
+            <form action="/recipes/category" method="get">
+                <select name="name" required>
+                    <option value="">Select a category</option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.strCategory}"
+                            th:text="${category.strCategory}">
+                    </option>
+                </select>
+
+                <button type="submit">Browse</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Search by ingredient -->
+    <section class="section">
+        <h2>Search by Ingredient</h2>
+
+        <form action="/recipes/ingredient" method="get">
+            <input type="text" name="name"
+                   placeholder="Enter an ingredient..." required>
+            <button type="submit">Find Recipes</button>
+        </form>
+    </section>
+
+    <!-- Search results -->
+    <section class="section" th:if="${meals != null}">
+        <h2>Recipe Results</h2>
+
+        <p th:if="${#lists.isEmpty(meals)}">
+            No recipes were found.
+        </p>
+
+        <div class="results">
+            <article class="recipe-card"
+                     th:each="meal : ${meals}">
+
+                <img th:src="${meal.strMealThumb}"
+                     th:alt="${meal.strMeal}">
+
+                <h3 th:text="${meal.strMeal}"></h3>
+
+                <a th:href="@{/recipes/{id}(id=${meal.idMeal})}">
+                    View Details
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <p>
+        <a href="/" class="button">Back to Home</a>
+    </p>
+
+</main>
+
+</body>
+</html>

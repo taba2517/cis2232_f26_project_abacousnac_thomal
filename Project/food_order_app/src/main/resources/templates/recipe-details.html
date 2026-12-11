@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recipe Details | Naija Cuisines</title>
+
+    <style>
+        :root {
+            --orange: #E85D04;
+            --cream: #FFF3E0;
+            --dark: #29211D;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--cream);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--orange);
+            color: var(--white);
+            padding: 22px 8%;
+        }
+
+        header a {
+            color: var(--white);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .recipe-container {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
+        }
+
+        h1, h2 {
+            color: var(--orange);
+        }
+
+        .recipe-image {
+            width: 100%;
+            max-height: 450px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .recipe-information {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .information-item {
+            background: var(--cream);
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .ingredients-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .ingredients-list li {
+            background: var(--cream);
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .instructions {
+            white-space: pre-line;
+        }
+
+        .button {
+            display: inline-block;
+            background: var(--orange);
+            color: var(--white);
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #a00000;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 600px) {
+            .recipe-container {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="/">Naija Cuisines</a>
+</header>
+
+<main>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <article class="recipe-container" th:if="${meal != null}">
+
+        <h1 th:text="${meal.strMeal}">Recipe Name</h1>
+
+        <img class="recipe-image"
+             th:src="${meal.strMealThumb}"
+             th:alt="${meal.strMeal}">
+
+        <div class="recipe-information">
+
+            <div class="information-item"
+                 th:if="${meal.strCategory != null}">
+                <strong>Category:</strong>
+                <span th:text="${meal.strCategory}"></span>
+            </div>
+
+            <div class="information-item"
+                 th:if="${meal.strArea != null}">
+                <strong>Area:</strong>
+                <span th:text="${meal.strArea}"></span>
+            </div>
+
+        </div>
+
+        <section>
+            <h2>Ingredients</h2>
+
+            <ul class="ingredients-list">
+                <li th:each="ingredient : ${meal.ingredientDetails}"
+                    th:text="${ingredient}">
+                </li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Preparation Instructions</h2>
+
+            <p class="instructions"
+               th:text="${meal.strInstructions}">
+            </p>
+        </section>
+
+        <section th:if="${meal.strYoutube != null
+                         and !#strings.isEmpty(meal.strYoutube)}">
+            <h2>Video Tutorial</h2>
+
+            <a class="button"
+               th:href="${meal.strYoutube}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Watch on YouTube
+            </a>
+        </section>
+
+    </article>
+
+    <p>
+        <a class="button" href="/recipes">
+            Back to Recipe Explorer
+        </a>
+    </p>
+
+</main>
+
+</body>
+</html>
